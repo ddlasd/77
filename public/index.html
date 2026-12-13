@@ -35,7 +35,7 @@ nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff0
 <b id="verdict" aria-live="polite"></b><p>同色同编号代表同一公网 IP。仅比较相同协议，地址差异也可能来自 NAT 或代理轮换。</p></article>
 <article><div class="flex"><h2>探测明细</h2><small class="right" id="stamp"></small></div><div class="row"><small>目标 / 服务</small><small>出口 IP / 位置</small><small>请求耗时</small></div><div id="rows"></div></article></div>
 <section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">DNS 查询</button><button>延迟与抖动</button><button>连接信息</button><button>子网计算</button><button>DNS 双源对比</button><button>反向解析</button><button>下载测速</button></nav>
-<form class="tool flex"><input required placeholder="输入域名" value="mbky.net"><select><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select><button>查询 DNS</button><small>通过 Google Public DNS 查询</small><pre style="width:100%"></pre></form>
+<form class="tool flex"><input required placeholder="输入域名" value="mbky.net"><button>查询全部</button><small>Google Public DNS · 仅查询输入的完整域名</small><pre style="width:100%"></pre></form>
 <div class="tool" hidden><button id="ping">测试本站 10 次</button> <small>HTTPS 往返耗时，含服务处理时间</small><pre id="lat"></pre></div>
 <div class="tool" hidden><pre id="info"></pre></div>
 <div class="tool" hidden><input value="192.168.1.10/24" aria-label="IPv4 CIDR"> <button id="calc">计算子网</button><pre></pre></div><div class="tool" hidden><input placeholder="域名" value="mbky.net"> <button id="compare">对比 A 记录</button><pre></pre></div>
@@ -137,15 +137,55 @@ $('ping').onclick=async()=>{
  }
  $('lat').textContent+='   失败 '+(10-times.length)+' 次';$('ping').disabled=false;$('pulse').disabled=false
 }
+// IANA RR types, excluding pseudo records, transfer and transaction types.
+const rr=new Map()
+function types(start,list){list.split(' ').forEach((t,i)=>rr.set(start+i,t))}
+types(1,'A NS MD MF CNAME SOA MB MG MR NULL WKS PTR HINFO MINFO MX TXT RP AFSDB X25 ISDN RT NSAP NSAP-PTR SIG KEY PX GPOS AAAA LOC NXT EID NIMLOC SRV ATMA NAPTR KX CERT A6 DNAME SINK')
+types(42,'APL DS SSHFP IPSECKEY RRSIG NSEC DNSKEY DHCID NSEC3 NSEC3PARAM TLSA SMIMEA DELEGPARAM HIP NINFO RKEY TALINK CDS CDNSKEY OPENPGPKEY CSYNC ZONEMD SVCB HTTPS DSYNC HHIT BRID UNECE ISO')
+types(99,'SPF UINFO UID GID UNSPEC NID L32 L64 LP EUI48 EUI64')
+types(256,'URI CAA AVC DOA AMTRELAY RESINFO WALLET CLA IPN AIDISCA AIINDEX')
+types(32768,'TA DLV')
+types(61440,'DELEG')
+const queries=[...new Set([1,28,5,15,2,16,6,257,65,64,33,43,48,...rr.keys()])]
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
- const [name,type,btn]=e.target.elements,out=e.target.lastElementChild
- btn.disabled=true;out.textContent='查询中…'
+ const [field,btn]=e.target.elements,out=e.target.lastElementChild
+ let name=field.value.trim().replace(/[。．｡]/g,'.').replace(/\.$/,'')
+ if(!name||/[\s/:?#@%\\]/.test(name)){out.textContent='请输入完整域名';return}
  try{
- const d=JSON.parse(await read('https://dns.google/resolve?'+new URLSearchParams({name:name.value.trim(),type:type.value})))
- out.textContent=d.Status?'解析失败，状态码 '+d.Status:d.Answer?.map(r=>r.name+'   '+r.data+'   TTL '+r.TTL+' s').join('\n')||'无此记录'
- }catch{out.textContent='无法访问 DNS 服务'}
- btn.disabled=false
+ if(/[^\x00-\x7F]/.test(name))name=new URL('https://'+name).hostname
+ if(name.length>253||name.split('.').some(x=>!/^[-_a-zA-Z0-9]{1,63}$/.test(x)))throw Error()
+ }catch{out.textContent='域名格式无效';return}
+ field.disabled=btn.disabled=true
+ const records=new Map(),failed=[],empty=[]
+ let next=0,done=0,missing=0
+ function show(){
+ btn.textContent=done===queries.length?'查询全部':done+' / '+queries.length
+ const lines=[name+'   已查 '+done+'/'+queries.length+' 类 · '+records.size+' 条记录 · '+empty.length+' 类无记录 · '+failed.length+' 类失败']
+ if(missing)lines.push('解析器返回域名不存在（NXDOMAIN）')
+ for(const r of [...records.values()].sort((a,b)=>a.type-b.type)){
+ lines.push('\n'+(rr.get(r.type)||'TYPE'+r.type)+'   '+r.name+'   TTL '+r.TTL+' s\n'+r.data)
+ }
+ if(failed.length)lines.push('\n未能确认：'+failed.join('、'))
+ out.textContent=lines.join('\n')
+ }
+ async function worker(){
+ while(next<queries.length){
+ const type=queries[next++]
+ try{
+ const d=JSON.parse(await read('https://dns.google/resolve?'+new URLSearchParams({name,type})))
+ if(d.TC||![0,3].includes(d.Status))throw Error(d.TC?'响应截断':'RCODE '+d.Status)
+ if(d.Status===3)missing++
+ const answers=d.Answer||[]
+ if(!answers.some(x=>x.type===type))empty.push(type)
+ for(const r of answers)records.set(JSON.stringify([r.name,r.type,r.data]),r)
+ }catch(err){failed.push(rr.get(type)+' ('+(/^(HTTP |RCODE |响应截断)/.test(err.message)?err.message:'请求失败')+')')}
+ done++;show()
+ }
+ }
+ show()
+ try{await Promise.all(Array.from({length:6},worker))}
+ finally{field.disabled=btn.disabled=false;btn.textContent='查询全部'}
 }
 $('calc').onclick=()=>{
  const [ip,p,...rest]=$('calc').previousElementSibling.value.trim().split('/'),out=$('calc').nextElementSibling
