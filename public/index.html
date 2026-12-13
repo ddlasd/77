@@ -34,14 +34,14 @@ nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff0
 <g fill="none" stroke="#22515c"><circle cx="200" cy="166" r="135" stroke-dasharray="2 5"/><circle cx="200" cy="166" r="114"/><circle cx="200" cy="166" r="80"/><circle cx="200" cy="166" r="50" stroke-dasharray="5 4"/></g><path id="sweep" fill="url(#fade)" d="M200 166 L105 71 A134 134 0 0 1 200 32Z"/><g id="nodes"></g><circle cx="200" cy="166" r="33" fill="#103537" stroke="#4bf5ce"/><text x="200" y="171">本机</text></svg>
 <b id="verdict" aria-live="polite"></b><p>同色同编号代表同一公网 IP。仅比较相同协议，地址差异也可能来自 NAT 或代理轮换。</p></article>
 <article><div class="flex"><h2>探测明细</h2><small class="right" id="stamp"></small></div><div class="row"><small>目标 / 服务</small><small>出口 IP / 位置</small><small>请求耗时</small></div><div id="rows"></div></article></div>
-<section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">延迟与抖动</button><button>DNS 查询</button><button>连接信息</button><button>子网计算</button><button>DNS 双源对比</button><button>反向解析</button><button>下载测速</button><button>子网归属</button></nav>
+<section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">延迟与抖动</button><button>DNS 查询</button><button>连接信息</button><button>子网计算</button><button>DNS 双源对比</button><button>反向解析</button><button>下载测速</button></nav>
 <div class="tool"><button id="ping">测试本站 10 次</button> <small>HTTPS 往返耗时，含服务处理时间</small><pre id="lat"></pre></div>
 <form class="tool flex" hidden><input required placeholder="输入域名" value="mbky.net"><select><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select><button>查询 DNS</button><small>通过 Google Public DNS 查询</small><pre style="width:100%"></pre></form>
 <div class="tool" hidden><pre id="info"></pre></div>
 <div class="tool" hidden><input value="192.168.1.10/24" aria-label="IPv4 CIDR"> <button id="calc">计算子网</button><pre></pre></div><div class="tool" hidden><input placeholder="域名" value="mbky.net"> <button id="compare">对比 A 记录</button><pre></pre></div>
 <div class="tool" hidden><input placeholder="IPv4 地址" value="1.1.1.1"> <button id="ptr">反查 PTR</button><pre></pre></div>
 <div class="tool" hidden><button id="speed">开始下载测速</button> <small>Cloudflare · 消耗约 5 MB 流量</small><pre></pre></div>
-<div class="tool" hidden><input placeholder="IPv4 地址" value="192.168.1.21"> <input placeholder="IPv4 CIDR" value="192.168.1.0/24"> <button id="match">检查归属</button><pre></pre></div></article>
+</article>
 </main>
 <script>
 
@@ -205,12 +205,6 @@ tool('speed',async()=>{
  const r=await fetch('https://speed.cloudflare.com/__down?bytes=5000000',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)})
  if(!r.ok||(await r.arrayBuffer()).byteLength!==5000000)throw Error()
  return '本次平均下载速率 '+(40000/(performance.now()-start)).toFixed(2)+' Mbps（含连接时间）'
-})
-tool('match',(ip,cidr)=>{
- const [network,p,...tail]=cidr.split('/')
- if(!ipv4(ip)||!ipv4(network)||tail.length||!/^\d{1,2}$/.test(p)||p>32)return '请检查 IPv4 地址和 CIDR 前缀'
- const group=s=>Math.floor(s.split('.').reduce((a,b)=>a*256+Number(b),0)/2**(32-p))
- return ip+(group(ip)===group(network)?' 属于 ':' 不属于 ')+cidr
 })
 $('pulse').onclick=()=>$('ping').click()
 run()
