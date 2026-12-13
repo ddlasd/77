@@ -17,8 +17,7 @@ main{padding-bottom:48px}header strong{color:white}.live{font:12px monospace;col
 .dial b{font: bold 32px monospace;text-shadow:0 0 16px #45ffc877}
 .meter{display:grid;grid-template-columns:78px 1fr 57px;font:11px monospace;gap:5px;align-items:center;height:24px}.meter span{text-align:right}
 .meter i{height:7px;background:#182e43}.meter u{display:block;height:100%;background:linear-gradient(90deg,#3979f9,#47f6db);mask:repeating-linear-gradient(90deg,black 0 5px,transparent 5px 7px);transition:width .4s}
-#chart{background:linear-gradient(#27485c55 1px,transparent 1px),linear-gradient(90deg,#27485c55 1px,transparent 1px);background-size:10% 25%;height:130px;margin:10px 0}
-#chart polyline{filter:drop-shadow(0 0 4px #37ffcf)}
+#chart{height:auto;max-height:210px;margin:6px 0}#chart text{fill:#a8c6db;font-size:12px}
 #pulse{font-size:12px;padding:6px 10px;margin-left:auto}#stats{display:block;font:12px monospace;line-height:1.7;color:#a8d8ef}
 nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff09}body{background:radial-gradient(ellipse at 12% 0,#10334d,transparent 42%),#050c16}
 @media(max-width:980px){.instrument{grid-template-columns:1fr 1fr}.instrument article:last-child{grid-column:1/-1}}
@@ -30,7 +29,7 @@ nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff0
 <div class="instrument">
 <article><h2>目标响应率</h2><div class="dial" id="ring"><div><b id="ratio">—</b><small id="fraction">收集样本</small></div></div></article>
 <article><h2>请求耗时排行 <small> / ms</small></h2><div id="bars"></div></article>
-<article><div class="flex"><h2>本站延迟波形</h2><button id="pulse">重新采样</button></div><svg id="chart" viewBox="0 0 360 130" preserveAspectRatio="none" aria-label="本站 HTTPS 请求耗时曲线"></svg><span id="stats"></span></article></div><div class="grid dash"><article class="radar"><h2>出口拓扑</h2><svg viewBox="0 0 400 330" role="img" aria-label="同色代表相同公网地址"><defs><linearGradient id="fade"><stop stop-color="#45fdd4" stop-opacity="0"/><stop offset="1" stop-color="#45fdd4" stop-opacity=".23"/></linearGradient></defs>
+<article><div class="flex"><h2>本站延迟波形</h2><button id="pulse">重新采样</button></div><svg id="chart" viewBox="0 0 360 184" role="img" aria-label="本站 HTTPS 请求耗时曲线"></svg><span id="stats"></span></article></div><div class="grid dash"><article class="radar"><h2>出口拓扑</h2><svg viewBox="0 0 400 330" role="img" aria-label="同色代表相同公网地址"><defs><linearGradient id="fade"><stop stop-color="#45fdd4" stop-opacity="0"/><stop offset="1" stop-color="#45fdd4" stop-opacity=".23"/></linearGradient></defs>
 <g fill="none" stroke="#22515c"><circle cx="200" cy="166" r="135" stroke-dasharray="2 5"/><circle cx="200" cy="166" r="114"/><circle cx="200" cy="166" r="80"/><circle cx="200" cy="166" r="50" stroke-dasharray="5 4"/></g><path id="sweep" fill="url(#fade)" d="M200 166 L105 71 A134 134 0 0 1 200 32Z"/><g id="nodes"></g><circle cx="200" cy="166" r="33" fill="#103537" stroke="#4bf5ce"/><text x="200" y="171">本机</text></svg>
 <b id="verdict" aria-live="polite"></b><p>同色同编号代表同一公网 IP。仅比较相同协议，地址差异也可能来自 NAT 或代理轮换。</p></article>
 <article><div class="flex"><h2>探测明细</h2><small class="right" id="stamp"></small></div><div class="row"><small>目标 / 服务</small><small>出口 IP / 位置</small><small>请求耗时</small></div><div id="rows"></div></article></div>
@@ -203,18 +202,27 @@ function gauges(){
  $('bars').innerHTML=ordered.map(r=>'<div class="meter">'+r.name+'<i><u style="width:'+((r.ms||0)/Math.max(1,ordered[0].ms||0,...ordered.map(x=>x.ms||0))*100)+'%"></u></i><span>'+(r.ms??'—')+'</span></div>').join('')
 }
 function wave(data){
- const valid=data.filter(Number.isFinite),max=Math.max(1,...valid),avg=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length)
- const diff=[]
+ const valid=data.filter(Number.isFinite),max=Math.max(0,...valid),avg=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length)
+ const step=Math.max(1,Math.ceil(max/4)),diff=[]
+ let axes='<text x="42" y="12">延迟 (ms)</text><text x="194" y="180">采样序号</text>'
+ for(let i=0;i<=4;i++){
+ const y=138-i*28
+ axes+='<path d="M43 '+y+'H349" stroke="#315069"/><text style="text-anchor:end" x="36" y="'+(y+4)+'">'+(i*step)+'</text>'
+ }
+ for(let i=0;i<10;i++){
+ const x=43+i*34
+ axes+='<path d="M'+x+' 26V138" stroke="#29455c" stroke-dasharray="3 4"/><text x="'+x+'" y="156">'+(i+1)+'</text>'
+ }
  let line='',marks=''
  data.forEach((v,i)=>{
- const x=8+i*38,y=119-108*v/max
- if(v===null){marks+='<circle cx="'+x+'" cy="119" r="4" fill="#ff7788"/>';return}
+ const x=43+i*34,y=138-28*v/step
+ if(v===null){marks+='<circle cx="'+x+'" cy="138" r="4" fill="#ff7788"><title>第 '+(i+1)+' 次 · 请求失败</title></circle>';return}
  const linked=i>0&&data[i-1]!==null
  if(linked)diff.push(Math.abs(v-data[i-1]))
  line+=(linked?'L':'M')+x+' '+y+' '
- marks+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#68ffdb"><title>'+v+' ms</title></circle>'
+ marks+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#68ffdb"><title>第 '+(i+1)+' 次 · '+v+' ms</title></circle>'
  })
- $('chart').innerHTML='<path d="'+line+'" stroke="#49ffd2" fill="none" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #38ffc9)"/>'+marks
+ $('chart').innerHTML=axes+'<path d="'+line+'" stroke="#49ffd2" fill="none" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #38ffc9)"/>'+marks
  $('stats').textContent=data.length+'/10 · '+(valid.length?'平均 '+avg(valid)+' ms · 峰值 '+max+' ms':'暂无响应')+(diff.length?' · 抖动 '+avg(diff)+' ms':'')+' · 失败 '+(data.length-valid.length)
 }
 function tool(id,fn){
