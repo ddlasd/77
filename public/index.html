@@ -1,27 +1,133 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-    />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>C'est la vie</title>
-    <!-- Favicon -->
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <!-- Primary Meta Tags -->
-    <meta name="title" content="PartyServer" />
-    <meta name="description" content="Everything's better with friends!" />
-    <meta name="author" content="PartyServer" />
-    <!-- Theme Colour -->
-    <meta name="theme-color" content="#ffffff" />
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>MBKY • 网络观测站</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#102537,transparent 55%),#060c15;color:#e9f5ff;font:14px system-ui,sans-serif;--a:#4bf5ce;--line:#213449}
+main,header{max-width:1320px;margin:auto;padding:0 4%}header,.flex,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{height:76px;border-bottom:1px solid var(--line)}strong{font:bold italic 23px Arial;letter-spacing:2px}strong:before{content:'◈ ';color:var(--a)}a,small,p,summary{color:#91a9be;text-decoration:none}a:hover,b,em{color:var(--a)}.right{margin-left:auto}h1{font-size:clamp(25px,4vw,36px);margin:6px 0}h2{font-size:17px;margin:0 0 14px}h2:before{content:'';display:inline-block;background:var(--a);width:3px;height:14px;margin-right:10px}em,time,code,output{font:13px ui-monospace,monospace;letter-spacing:1px}section{margin:30px 0 20px}button,input,select{background:#101f30;border:1px solid #2b435b;color:inherit;border-radius:7px;padding:11px 15px;font:inherit;max-width:100%}button,summary{cursor:pointer}button:hover{border-color:var(--a)}button:disabled{opacity:.55;cursor:wait}#go{background:var(--a);color:#032825;font-weight:750;padding:13px 23px;box-shadow:0 0 25px #41ffcd20}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}article{background:linear-gradient(135deg,#101f30ed,#0a1321);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}output{display:block;font-size:25px;margin-top:10px;overflow-wrap:anywhere;letter-spacing:0}#local{font-size:19px}.dash{grid-template-columns: 2fr 3fr;margin:14px 0}.radar{background:radial-gradient(circle,#0c393e80,transparent 68%),linear-gradient(#21344944 1px,transparent 1px),linear-gradient(90deg,#21344944 1px,transparent 1px),#091424;background-size:auto,26px 26px,26px 26px,auto}svg{display:block;width:100%;max-height:340px}svg text{fill:#bfd1e3;font:12px monospace;text-anchor:middle}#sweep{animation:spin 6s linear infinite;transform-origin:200px 166px}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#sweep{animation:none}}
+.row{display:grid;grid-template-columns:31% 1fr 19%;gap:6px;align-items:center;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.row small{display:block;margin-top:3px;font-size:11px}.row>:last-child{text-align:right}code{letter-spacing:0}p,pre{line-height:1.75;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bce5fa}footer{padding:18px 0 40px;color:#829bb4;font-size:12px}nav{margin-bottom:18px}nav button.active{background:#103934;color:var(--a)}[hidden]{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.dash{grid-template-columns:1fr}article{padding:14px}header small,time{display:none}button{padding:9px}nav,.flex{gap:8px}code{font-size:12px}#local{font-size:15px}.row{font-size:13px}}
+</style>
+<header><strong>MBKY</strong><small>NETWORK OBSERVATORY</small><time class="right"></time><a href="/globe">互动地球 ↗</a></header>
+<main><section class="flex"><div><em>01 / ROUTING</em><h1>线路分流探测</h1></div><button class="right" id="copy">复制报告</button><button id="go">↻ 重新探测</button></section>
+<div class="grid"><article>本站公网 IP<output id="local">—</output><small id="edge"></small></article><article>IPv4 出口<output id="v4">—</output></article><article>IPv6 出口<output id="v6">—</output></article><article>成功响应<output id="ok">—</output></article></div>
+<div class="grid dash"><article class="radar"><h2>出口拓扑</h2><svg viewBox="0 0 400 330" role="img" aria-label="同色代表相同公网地址"><defs><linearGradient id="fade"><stop stop-color="#45fdd4" stop-opacity="0"/><stop offset="1" stop-color="#45fdd4" stop-opacity=".23"/></linearGradient></defs>
+<g fill="none" stroke="#22515c"><circle cx="200" cy="166" r="135" stroke-dasharray="2 5"/><circle cx="200" cy="166" r="114"/><circle cx="200" cy="166" r="80"/><circle cx="200" cy="166" r="50" stroke-dasharray="5 4"/></g><path id="sweep" fill="url(#fade)" d="M200 166 L105 71 A134 134 0 0 1 200 32Z"/><g id="nodes"></g><circle cx="200" cy="166" r="33" fill="#103537" stroke="#4bf5ce"/><text x="200" y="171">本机</text></svg>
+<b id="verdict" aria-live="polite"></b><p>同色同编号代表同一公网 IP。仅比较相同协议，地址差异也可能来自 NAT 或代理轮换。</p></article>
+<article><div class="flex"><h2>探测明细</h2><small class="right" id="stamp"></small></div><div class="row"><small>目标 / 服务</small><small>出口 IP / 位置</small><small>请求耗时</small></div><div id="rows"></div></article></div>
+<section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">延迟与抖动</button><button>DNS 查询</button><button>连接信息</button><button>子网计算</button></nav>
+<div class="tool"><button id="ping">测试本站 10 次</button> <small>HTTPS 往返耗时，含服务处理时间</small><pre id="lat"></pre></div>
+<form class="tool flex" hidden><input required placeholder="输入域名" value="mbky.net"><select><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select><button>查询 DNS</button><small>通过 Google Public DNS 查询</small><pre style="width:100%"></pre></form>
+<div class="tool" hidden><pre id="info"></pre></div>
+<div class="tool" hidden><input value="192.168.1.10/24" aria-label="IPv4 CIDR"> <button id="calc">计算子网</button><pre></pre></div></article>
+<footer><details><summary>探测原理与隐私</summary><p>页面加载时，浏览器直接访问下列服务，各服务可见你的公网 IP。位置仅展示服务返回的近似信息。目的站不同不代表固定运营商或机房。超时、跨域限制、网络策略都可能导致无法读取，不能单凭失败判断断网或缺少 IPv6。</p><code id="hosts"></code></details></footer></main>
+<script>
 
-    <link rel="stylesheet" href="/normalize.css" />
-    <link rel="stylesheet" href="/dist/index.css" />
-  </head>
-  <body>
-    <div id="root">Loading...</div>
-    <script type="module" src="/dist/index.js"></script>
-  </body>
-</html>
+const $=id=>document.getElementById(id), trace='/cdn-cgi/trace'
+const targets=[['本站',trace],['国内 · IPIP','https://myip.ipip.net/'],['国际 · ipify','https://api.ipify.org'],['国际 · IPinfo','https://ipinfo.io/json'],['Cloudflare','https://www.cloudflare.com/cdn-cgi/trace'],['IPv4 · ICZ','https://ipv4.icanhazip.com'],['IPv6 · ICZ','https://ipv6.icanhazip.com'],['IPv6 · ipify','https://api6.ipify.org']]
+const colors=['#4bf5ce','#69abff','#ffbc69','#c592ff','#ff7f96','#f2f676','#7ce8ff','#f197dc']
+const clock=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false})
+setInterval(()=>document.querySelector('time').textContent=clock(),1000)
+$('hosts').textContent=targets.map(t=>t[1]).join(' · ')
+async function read(url){
+ const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6500)})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ return (await res.text()).trim()
+}
+const ipv4=s=>/^(\d{1,3}\.){3}\d{1,3}$/.test(s)&&s.split('.').every(n=>+n<256)
+function parse(s,i){
+ let ip=s,place=''
+ if(i===0||i===4){
+ const t=Object.fromEntries(s.split('\n').map(l=>l.split('=')))
+ ip=t.ip;place=t.loc||''
+ if(!i){
+ $('edge').textContent='边缘节点 '+t.colo
+ $('info').textContent=['出口区域 '+place,'Cloudflare 节点 '+t.colo,'协议 '+t.http,'加密 '+t.tls,'WARP '+t.warp].join('\n')
+ }
+ }else if(i===1){ip=s.match(/\d+(?:\.\d+){3}/)?.[0];place=s.split('来自于：')[1]||''}
+ else if(i===3){const t=JSON.parse(s);ip=t.ip;place=[t.city,t.country,t.org].filter(Boolean).join(' ')}
+ if(!ipv4(ip)){
+ if(!ip?.includes(':')||!/^[\da-f:.]+$/i.test(ip))throw Error()
+ ip=new URL('https://['+ip+']/').hostname.slice(1,-1)
+ }
+ return {ip,place}
+}
+let results=[]
+function render(){
+ const ips=[...new Set(results.map(x=>x.ip).filter(Boolean))]
+ const n4=ips.filter(ipv4).length,n6=ips.length-n4
+ $('v4').textContent=n4?n4+' 个':'—'
+ $('v6').textContent=n6?n6+' 个':'—'
+ $('ok').textContent=results.filter(x=>x.ip).length+' / '+targets.length
+ $('local').textContent=results[0].ip||results[0].state
+ const pending=results.some(x=>x.state==='探测中')
+ $('verdict').textContent=n4>1||n6>1?'检测到多个出口 · 可能存在分流':pending?'正在比对公网出口…':results.some((x,i)=>x.ip&&results.slice(i+1).some(y=>y.ip&&ipv4(x.ip)===ipv4(y.ip)))?'已测同协议出口一致':'同协议样本不足'
+ $('rows').replaceChildren()
+ let svg=''
+ results.forEach(({ip,place,state,ms},i)=>{
+ const j=ips.indexOf(ip),color=colors[j]||'#647d92',a=i*Math.PI/4,x=200+114*Math.sin(a),y=166-114*Math.cos(a)
+ svg+='<g stroke="'+color+'"><path d="M200 166 L'+x+' '+y+'" stroke-dasharray="4 4"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+color+'" fill-opacity=".2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+color+'"/></g><text x="'+(200+150*Math.sin(a))+'" y="'+(170-148*Math.cos(a))+'">'+['MBKY','IPIP','ipify','IPinfo','CF','ICZ v4','ICZ v6','ipify v6'][i]+(ip?' #'+(j+1):'')+'</text>'
+ const row=document.createElement('div');row.className='row'
+ row.innerHTML='<div><span></span><small></small></div><div><code></code><small></small></div><code></code>'
+ row.children[0].firstChild.textContent=targets[i][0]
+ row.children[0].lastChild.textContent=ip?'#'+(j+1)+' · IPv'+(ipv4(ip)?4:6):'—'
+ row.children[1].firstChild.textContent=ip||state
+ row.children[1].firstChild.style.color=color
+ row.children[1].lastChild.textContent=place||''
+ row.lastChild.textContent=ip?ms+' ms':'—'
+ $('rows').append(row)
+ })
+ $('nodes').innerHTML=svg
+}
+async function run(){
+ $('go').disabled=true;$('edge').textContent='';$('info').textContent='暂无本站连接数据';$('stamp').textContent=clock()
+ results=targets.map(()=>({state:'探测中'}));render()
+ await Promise.all(targets.map(async([,url],i)=>{
+ const start=performance.now()
+ try{results[i]={...parse(await read(url),i),ms:Math.round(performance.now()-start)}}
+ catch(e){results[i]={state:e.name==='TimeoutError'?'请求超时':e.message.startsWith('HTTP ')?e.message:'无法读取'}}
+ render()
+ }))
+ $('go').disabled=false
+}
+$('go').onclick=run
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText([$ ('stamp').textContent,$('verdict').textContent,$('rows').innerText].join('\n'));$('copy').textContent='已复制'}catch{$('copy').textContent='复制失败'}
+ setTimeout(()=>$('copy').textContent='复制报告',1800)
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
+ document.querySelector('nav .active').classList.remove('active');b.classList.add('active')
+ document.querySelectorAll('.tool').forEach((t,j)=>t.hidden=i!==j)
+})
+$('ping').onclick=async()=>{
+ $('ping').disabled=true
+ const times=[]
+ for(let i=1;i<=10;i++){
+ const start=performance.now()
+ try{parse(await read(trace),0);times.push(Math.round(performance.now()-start))}catch{}
+ $('lat').textContent=i+'/10   '+times.join(' · ')+' ms'
+ }
+ if(times.length){
+ const mean=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length)
+ $('lat').textContent+='\n平均 '+mean(times)+' ms   抖动 '+(times.length>1?mean(times.slice(1).map((x,i)=>Math.abs(x-times[i])))+' ms':'—')
+ }
+ $('lat').textContent+='   失败 '+(10-times.length)+' 次';$('ping').disabled=false
+}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const [name,type,btn]=e.target.elements,out=e.target.lastElementChild
+ btn.disabled=true;out.textContent='查询中…'
+ try{
+ const d=JSON.parse(await read('https://dns.google/resolve?'+new URLSearchParams({name:name.value.trim(),type:type.value})))
+ out.textContent=d.Status?'解析失败，状态码 '+d.Status:d.Answer?.map(r=>r.name+'   '+r.data+'   TTL '+r.TTL+' s').join('\n')||'无此记录'
+ }catch{out.textContent='无法访问 DNS 服务'}
+ btn.disabled=false
+}
+$('calc').onclick=()=>{
+ const [ip,p,...rest]=$('calc').previousElementSibling.value.trim().split('/'),out=$('calc').nextElementSibling
+ if(!ipv4(ip)||!/^\d{1,2}$/.test(p)||p>32||rest.length){out.textContent='请输入有效的 IPv4 地址和前缀长度 0–32';return}
+ const size=2**(32-p),start=Math.floor(ip.split('.').reduce((a,b)=>256*a+Number(b),0)/size)*size
+ const fmt=n=>[24,16,8,0].map(k=>n>>>k&255).join('.')
+ out.textContent='掩码 '+fmt(2**32-size)+'\n范围 '+fmt(start)+' – '+fmt(start+size-1)+'\n地址总数 '+size
+}
+run()
+</script></html>
