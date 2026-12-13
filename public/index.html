@@ -6,20 +6,43 @@
 main,header{max-width:1320px;margin:auto;padding:0 4%}header,.flex,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{height:76px;border-bottom:1px solid var(--line)}strong{font:bold italic 23px Arial;letter-spacing:2px}strong:before{content:'◈ ';color:var(--a)}a,small,p,summary{color:#91a9be;text-decoration:none}a:hover,b,em{color:var(--a)}.right{margin-left:auto}h1{font-size:clamp(25px,4vw,36px);margin:6px 0}h2{font-size:17px;margin:0 0 14px}h2:before{content:'';display:inline-block;background:var(--a);width:3px;height:14px;margin-right:10px}em,time,code,output{font:13px ui-monospace,monospace;letter-spacing:1px}section{margin:30px 0 20px}button,input,select{background:#101f30;border:1px solid #2b435b;color:inherit;border-radius:7px;padding:11px 15px;font:inherit;max-width:100%}button,summary{cursor:pointer}button:hover{border-color:var(--a)}button:disabled{opacity:.55;cursor:wait}#go{background:var(--a);color:#032825;font-weight:750;padding:13px 23px;box-shadow:0 0 25px #41ffcd20}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}article{background:linear-gradient(135deg,#101f30ed,#0a1321);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}output{display:block;font-size:25px;margin-top:10px;overflow-wrap:anywhere;letter-spacing:0}#local{font-size:19px}.dash{grid-template-columns: 2fr 3fr;margin:14px 0}.radar{background:radial-gradient(circle,#0c393e80,transparent 68%),linear-gradient(#21344944 1px,transparent 1px),linear-gradient(90deg,#21344944 1px,transparent 1px),#091424;background-size:auto,26px 26px,26px 26px,auto}svg{display:block;width:100%;max-height:340px}svg text{fill:#bfd1e3;font:12px monospace;text-anchor:middle}#sweep{animation:spin 6s linear infinite;transform-origin:200px 166px}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#sweep{animation:none}}
 .row{display:grid;grid-template-columns:31% 1fr 19%;gap:6px;align-items:center;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.row small{display:block;margin-top:3px;font-size:11px}.row>:last-child{text-align:right}code{letter-spacing:0}p,pre{line-height:1.75;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bce5fa}footer{padding:18px 0 40px;color:#829bb4;font-size:12px}nav{margin-bottom:18px}nav button.active{background:#103934;color:var(--a)}[hidden]{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.dash{grid-template-columns:1fr}article{padding:14px}header small,time{display:none}button{padding:9px}nav,.flex{gap:8px}code{font-size:12px}#local{font-size:15px}.row{font-size:13px}}
+</style><style>
+main{padding-bottom:48px}header strong{color:white}.live{font:12px monospace;color:#54ffcf;letter-spacing:2px}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;margin-right:8px}
+.instrument{display:grid;grid-template-columns:1fr 1.35fr 1.6fr;gap:14px;margin-top:14px}
+.instrument article{position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 105%,#10394c77,transparent 70%),#091525}
+.instrument article:after{content:"";position:absolute;right:0;top:0;width:55px;height:3px;background:repeating-linear-gradient(115deg,#53e8f0 0 4px,transparent 4px 7px)}
+.dial{width:166px;aspect-ratio:1;margin:10px auto;border-radius:100%;display:grid;place-items:center;background:conic-gradient(#48ffcd,#48cbff var(--p,0%),#193249 0);box-shadow:0 0 28px #42ddff19;position:relative}
+.dial:before{content:"";position:absolute;inset:6px;border:10px solid #091626;border-radius:100%;background:repeating-conic-gradient(#6aaabf 0 1deg,transparent 1deg 6deg)}
+.dial div{z-index:1;border-radius:100%;width:72%;aspect-ratio:1;display:grid;place-content:center;text-align:center;background:#0a1e30}
+.dial b{font: bold 32px monospace;text-shadow:0 0 16px #45ffc877}
+.meter{display:grid;grid-template-columns:78px 1fr 57px;font:11px monospace;gap:5px;align-items:center;height:24px}.meter span{text-align:right}
+.meter i{height:7px;background:#182e43}.meter u{display:block;height:100%;background:linear-gradient(90deg,#3979f9,#47f6db);mask:repeating-linear-gradient(90deg,black 0 5px,transparent 5px 7px);transition:width .4s}
+#chart{background:linear-gradient(#27485c55 1px,transparent 1px),linear-gradient(90deg,#27485c55 1px,transparent 1px);background-size:10% 25%;height:130px;margin:10px 0}
+#chart polyline{filter:drop-shadow(0 0 4px #37ffcf)}
+#pulse{font-size:12px;padding:6px 10px;margin-left:auto}#stats{display:block;font:12px monospace;line-height:1.7;color:#a8d8ef}
+nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff09}body{background:radial-gradient(ellipse at 12% 0,#10334d,transparent 42%),#050c16}
+@media(max-width:980px){.instrument{grid-template-columns:1fr 1fr}.instrument article:last-child{grid-column:1/-1}}
+@media(max-width:600px){.instrument{grid-template-columns:1fr}.live{margin-left:auto}.grid output{font-size:19px}#local{font-size:14px}}
 </style>
-<header><strong>MBKY</strong><small>NETWORK OBSERVATORY</small><time class="right"></time><a href="/globe">互动地球 ↗</a></header>
+<header><strong>MBKY</strong><small>NETWORK OBSERVATORY</small><time class="right"></time><span class="live">NET / 77</span></header>
 <main><section class="flex"><div><em>01 / ROUTING</em><h1>线路分流探测</h1></div><button class="right" id="copy">复制报告</button><button id="go">↻ 重新探测</button></section>
 <div class="grid"><article>本站公网 IP<output id="local">—</output><small id="edge"></small></article><article>IPv4 出口<output id="v4">—</output></article><article>IPv6 出口<output id="v6">—</output></article><article>成功响应<output id="ok">—</output></article></div>
-<div class="grid dash"><article class="radar"><h2>出口拓扑</h2><svg viewBox="0 0 400 330" role="img" aria-label="同色代表相同公网地址"><defs><linearGradient id="fade"><stop stop-color="#45fdd4" stop-opacity="0"/><stop offset="1" stop-color="#45fdd4" stop-opacity=".23"/></linearGradient></defs>
+<div class="instrument">
+<article><h2>目标响应率</h2><div class="dial" id="ring"><div><b id="ratio">—</b><small id="fraction">收集样本</small></div></div></article>
+<article><h2>请求耗时排行 <small> / ms</small></h2><div id="bars"></div></article>
+<article><div class="flex"><h2>本站延迟波形</h2><button id="pulse">重新采样</button></div><svg id="chart" viewBox="0 0 360 130" preserveAspectRatio="none" aria-label="本站 HTTPS 请求耗时曲线"></svg><span id="stats"></span></article></div><div class="grid dash"><article class="radar"><h2>出口拓扑</h2><svg viewBox="0 0 400 330" role="img" aria-label="同色代表相同公网地址"><defs><linearGradient id="fade"><stop stop-color="#45fdd4" stop-opacity="0"/><stop offset="1" stop-color="#45fdd4" stop-opacity=".23"/></linearGradient></defs>
 <g fill="none" stroke="#22515c"><circle cx="200" cy="166" r="135" stroke-dasharray="2 5"/><circle cx="200" cy="166" r="114"/><circle cx="200" cy="166" r="80"/><circle cx="200" cy="166" r="50" stroke-dasharray="5 4"/></g><path id="sweep" fill="url(#fade)" d="M200 166 L105 71 A134 134 0 0 1 200 32Z"/><g id="nodes"></g><circle cx="200" cy="166" r="33" fill="#103537" stroke="#4bf5ce"/><text x="200" y="171">本机</text></svg>
 <b id="verdict" aria-live="polite"></b><p>同色同编号代表同一公网 IP。仅比较相同协议，地址差异也可能来自 NAT 或代理轮换。</p></article>
 <article><div class="flex"><h2>探测明细</h2><small class="right" id="stamp"></small></div><div class="row"><small>目标 / 服务</small><small>出口 IP / 位置</small><small>请求耗时</small></div><div id="rows"></div></article></div>
-<section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">延迟与抖动</button><button>DNS 查询</button><button>连接信息</button><button>子网计算</button></nav>
+<section><em>02 / DIAGNOSTICS</em><h1>网络工具</h1></section><article><nav><button class="active">延迟与抖动</button><button>DNS 查询</button><button>连接信息</button><button>子网计算</button><button>DNS 双源对比</button><button>反向解析</button><button>下载测速</button><button>子网归属</button></nav>
 <div class="tool"><button id="ping">测试本站 10 次</button> <small>HTTPS 往返耗时，含服务处理时间</small><pre id="lat"></pre></div>
 <form class="tool flex" hidden><input required placeholder="输入域名" value="mbky.net"><select><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select><button>查询 DNS</button><small>通过 Google Public DNS 查询</small><pre style="width:100%"></pre></form>
 <div class="tool" hidden><pre id="info"></pre></div>
-<div class="tool" hidden><input value="192.168.1.10/24" aria-label="IPv4 CIDR"> <button id="calc">计算子网</button><pre></pre></div></article>
-<footer><details><summary>探测原理与隐私</summary><p>页面加载时，浏览器直接访问下列服务，各服务可见你的公网 IP。位置仅展示服务返回的近似信息。目的站不同不代表固定运营商或机房。超时、跨域限制、网络策略都可能导致无法读取，不能单凭失败判断断网或缺少 IPv6。</p><code id="hosts"></code></details></footer></main>
+<div class="tool" hidden><input value="192.168.1.10/24" aria-label="IPv4 CIDR"> <button id="calc">计算子网</button><pre></pre></div><div class="tool" hidden><input placeholder="域名" value="mbky.net"> <button id="compare">对比 A 记录</button><pre></pre></div>
+<div class="tool" hidden><input placeholder="IPv4 地址" value="1.1.1.1"> <button id="ptr">反查 PTR</button><pre></pre></div>
+<div class="tool" hidden><button id="speed">开始下载测速</button> <small>Cloudflare · 消耗约 5 MB 流量</small><pre></pre></div>
+<div class="tool" hidden><input placeholder="IPv4 地址" value="192.168.1.21"> <input placeholder="IPv4 CIDR" value="192.168.1.0/24"> <button id="match">检查归属</button><pre></pre></div></article>
+</main>
 <script>
 
 const $=id=>document.getElementById(id), trace='/cdn-cgi/trace'
@@ -27,7 +50,7 @@ const targets=[['本站',trace],['国内 · IPIP','https://myip.ipip.net/'],['�
 const colors=['#4bf5ce','#69abff','#ffbc69','#c592ff','#ff7f96','#f2f676','#7ce8ff','#f197dc']
 const clock=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false})
 setInterval(()=>document.querySelector('time').textContent=clock(),1000)
-$('hosts').textContent=targets.map(t=>t[1]).join(' · ')
+
 async function read(url){
  const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6500)})
  if(!res.ok)throw Error('HTTP '+res.status)
@@ -53,6 +76,7 @@ function parse(s,i){
 }
 let results=[]
 function render(){
+ gauges()
  const ips=[...new Set(results.map(x=>x.ip).filter(Boolean))]
  const n4=ips.filter(ipv4).length,n6=ips.length-n4
  $('v4').textContent=n4?n4+' 个':'—'
@@ -100,17 +124,18 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
 })
 $('ping').onclick=async()=>{
  $('ping').disabled=true
- const times=[]
+ const times=[],samples=[]; $('pulse').disabled=true;wave(samples)
  for(let i=1;i<=10;i++){
  const start=performance.now()
- try{parse(await read(trace),0);times.push(Math.round(performance.now()-start))}catch{}
+ try{parse(await read(trace),0);times.push(Math.round(performance.now()-start));samples.push(times.at(-1))}catch{samples.push(null)}
+ wave(samples);if(i<10)await new Promise(resolve=>setTimeout(resolve,300))
  $('lat').textContent=i+'/10   '+times.join(' · ')+' ms'
  }
  if(times.length){
  const mean=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length)
  $('lat').textContent+='\n平均 '+mean(times)+' ms   抖动 '+(times.length>1?mean(times.slice(1).map((x,i)=>Math.abs(x-times[i])))+' ms':'—')
  }
- $('lat').textContent+='   失败 '+(10-times.length)+' 次';$('ping').disabled=false
+ $('lat').textContent+='   失败 '+(10-times.length)+' 次';$('ping').disabled=false;$('pulse').disabled=false
 }
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
@@ -129,5 +154,65 @@ $('calc').onclick=()=>{
  const fmt=n=>[24,16,8,0].map(k=>n>>>k&255).join('.')
  out.textContent='掩码 '+fmt(2**32-size)+'\n范围 '+fmt(start)+' – '+fmt(start+size-1)+'\n地址总数 '+size
 }
+function gauges(){
+ const good=results.filter(r=>r.ip).length,total=targets.length,percent=100*good/total
+ $('ring').style.setProperty('--p',percent+'%')
+ $('ratio').textContent=results.some(r=>r.state==='探测中')?'…':Number(percent.toFixed(1))+'%'
+ $('fraction').textContent=good+' / '+total+' 响应'
+ const ordered=results.map((r,i)=>({...r,name:targets[i][0]})).sort((a,b)=>(a.ms??Infinity)-(b.ms??Infinity))
+ $('bars').innerHTML=ordered.map(r=>'<div class="meter">'+r.name+'<i><u style="width:'+((r.ms||0)/Math.max(1,ordered[0].ms||0,...ordered.map(x=>x.ms||0))*100)+'%"></u></i><span>'+(r.ms??'—')+'</span></div>').join('')
+}
+function wave(data){
+ const valid=data.filter(Number.isFinite),max=Math.max(1,...valid),avg=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length)
+ const diff=[]
+ let line='',marks=''
+ data.forEach((v,i)=>{
+ const x=8+i*38,y=119-108*v/max
+ if(v===null){marks+='<circle cx="'+x+'" cy="119" r="4" fill="#ff7788"/>';return}
+ const linked=i>0&&data[i-1]!==null
+ if(linked)diff.push(Math.abs(v-data[i-1]))
+ line+=(linked?'L':'M')+x+' '+y+' '
+ marks+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#68ffdb"><title>'+v+' ms</title></circle>'
+ })
+ $('chart').innerHTML='<path d="'+line+'" stroke="#49ffd2" fill="none" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #38ffc9)"/>'+marks
+ $('stats').textContent=data.length+'/10 · '+(valid.length?'平均 '+avg(valid)+' ms · 峰值 '+max+' ms':'暂无响应')+(diff.length?' · 抖动 '+avg(diff)+' ms':'')+' · 失败 '+(data.length-valid.length)
+}
+function tool(id,fn){
+ const btn=$(id),panel=btn.parentElement,out=panel.querySelector('pre')
+ btn.onclick=async()=>{
+ btn.disabled=true;out.textContent='检测中…'
+ try{out.textContent=await fn(...Array.from(panel.querySelectorAll('input'),x=>x.value.trim()))}
+ catch{out.textContent='服务请求失败或超时，请稍后重试'}
+ finally{btn.disabled=false}
+ }
+}
+async function dns(name,type,cf=false){
+ const url=(cf?'https://cloudflare-dns.com/dns-query':'https://dns.google/resolve')+'?'+new URLSearchParams({name,type})
+ const r=await fetch(url,{headers:{Accept:'application/dns-json'},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(7000)})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ if(d.Status)return 'DNS 状态码 '+d.Status
+ return d.Answer?.filter(x=>x.type===(type==='A'?1:12)).map(x=>x.data).sort().join(', ')||'无记录'
+}
+tool('compare',async name=>{
+ if(!name||name.length>253||/[/?#\s]/.test(name))return '请填写有效域名'
+ const values=await Promise.allSettled([dns(name,'A'),dns(name,'A',true)])
+ return values.map((v,i)=>(i?'Cloudflare':'Google')+'   '+(v.value||'无法访问')).join('\n')
+})
+tool('ptr',ip=>ipv4(ip)?dns(ip.split('.').reverse().join('.')+'.in-addr.arpa','PTR'):'请输入有效 IPv4 地址')
+tool('speed',async()=>{
+ const start=performance.now()
+ const r=await fetch('https://speed.cloudflare.com/__down?bytes=5000000',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)})
+ if(!r.ok||(await r.arrayBuffer()).byteLength!==5000000)throw Error()
+ return '本次平均下载速率 '+(40000/(performance.now()-start)).toFixed(2)+' Mbps（含连接时间）'
+})
+tool('match',(ip,cidr)=>{
+ const [network,p,...tail]=cidr.split('/')
+ if(!ipv4(ip)||!ipv4(network)||tail.length||!/^\d{1,2}$/.test(p)||p>32)return '请检查 IPv4 地址和 CIDR 前缀'
+ const group=s=>Math.floor(s.split('.').reduce((a,b)=>a*256+Number(b),0)/2**(32-p))
+ return ip+(group(ip)===group(network)?' 属于 ':' 不属于 ')+cidr
+})
+$('pulse').onclick=()=>$('ping').click()
 run()
+$('ping').click()
 </script></html>

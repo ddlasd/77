@@ -4,15 +4,14 @@
   "name": "77",
   "migrations": [
     {
-      "new_sqlite_classes": ["Globe"],
+      "new_sqlite_classes": [
+        "Globe"
+      ],
       "tag": "v1"
     }
   ],
   "assets": {
     "directory": "public"
-  },
-  "build": {
-    "command": "npx esbuild src/client/index.tsx --bundle --outdir=public/dist --splitting --sourcemap --format=esm"
   },
   "durable_objects": {
     "bindings": [
