@@ -77,15 +77,15 @@ export class Globe extends Server {
   }
 }
 
-type LiveEnv = Env & { METRICS_READ: string; SECURITY: KVNamespace; LIVE: R2Bucket }
-const sources = ['site','radar','kev'] as const
+type LiveEnv = Env & { METRICS_READ: string; SECURITY: KVNamespace }
+const sources = ['site','radar','kev','ddos'] as const
 async function collect(key: typeof sources[number], env:LiveEnv, now:number, previous:any){
  const iso=(ms:number)=>new Date(ms).toISOString()
  const cf=async(path:string,body?:object)=>{
   const r=await fetch('https://api.cloudflare.com/client/v4'+path,{
-   method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.METRICS_READ,'Content-Type':'application/json'},
-   body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(18000)})
-  if(!r.ok)throw Error('HTTP '+r.status)
+   method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.METRICS_READ,'Content-Type':'application/json','User-Agent':'mbky.net metrics/1.0'},
+   body:body?JSON.stringify(body):undefined,redirect:'manual',signal:AbortSignal.timeout(18000)})
+  if(!r.ok){const err:any=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' '+Number(err.errors?.[0]?.code||0))}
   const d:any=await r.json()
   if(d.errors?.length)throw Error('API rejected query')
   return d
@@ -103,25 +103,28 @@ async function collect(key: typeof sources[number], env:LiveEnv, now:number, pre
   if(!d.vulnerabilities?.length)throw Error('Empty catalog')
   return {etag:r.headers.get("etag"),events:d.vulnerabilities.sort((a:any,b:any)=>a.dateAdded<b.dateAdded?1:a.dateAdded>b.dateAdded?-1:0).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
  }
- const [pairs,origins,series,products]=await Promise.all(['top/attacks','top/locations/origin','timeseries','summary/mitigation_product'].map(async p=>(await cf('/radar/attacks/layer7/'+p+'?dateRange=1d&format=json')).result))
- if(!pairs.top_0?.length||!origins.top_0?.length||!series.serie_0?.values?.length||!products.summary_0?.WAF)throw Error('Incomplete radar')
- return {pairs:pairs.top_0,origins:origins.top_0,trend:series.serie_0,products:products.summary_0,period:series.meta.dateRange[0]}
+ const layer=key==='ddos'?'layer3':'layer7'
+ const [pairs,origins,series,products]=await Promise.all(['top/attacks','top/locations/origin','timeseries',key==='ddos'?'summary/vector':'summary/mitigation_product'].map(async p=>(await cf('/radar/attacks/'+layer+'/'+p+'?dateRange=1d&format=json')).result))
+ if(!pairs.top_0?.length||!origins.top_0?.length||!series.serie_0?.values?.length||!products.summary_0)throw Error('Incomplete radar')
+ const metrics={pairs:pairs.top_0,origins:origins.top_0,trend:series.serie_0,products:products.summary_0,period:series.meta.dateRange[0]}
+ return key==="ddos"?{ddos:metrics}:metrics
 }
 async function cached(env:LiveEnv):Promise<Record<string,any>>{
- const file=await env.LIVE.get('latest.json')
- if(file)return file.json<Record<string,any>>()
+ const file=await env.SECURITY.get<Record<string,any>>('latest','json')
+ if(file)return file
  return Object.fromEntries(await Promise.all(sources.map(async key=>[key,await env.SECURITY.get(key,'json')])))
 }
 export default {
  async scheduled(event:ScheduledController,env:LiveEnv){
   const values=await cached(env)
+  const failures:Record<string,string>={}
   await Promise.all(sources.map(async key=>{
    try{
     const data=await collect(key,env,event.scheduledTime,values[key]?.data)
     values[key]={updated:Date.now(),data}
-   }catch{console.error('Refresh failed',key)}
+    }catch(e){const msg=String(e); failures[key]=/^Error: (HTTP \d+ \d+|KEV \d+|API rejected query|Incomplete radar)$/.test(msg)?msg:msg.replace(/cfut_[\w-]+/g,'[hidden]').slice(0,100);console.error('Refresh failed',key,failures[key])}
   }))
-  await env.LIVE.put('latest.json',JSON.stringify(values))
+  await env.SECURITY.put('latest',JSON.stringify(values),{metadata:{failures,checked:new Date().toISOString()}})
  },
  async fetch(request:Request,env:LiveEnv):Promise<Response>{
   if(new URL(request.url).pathname==='/api/security'){
