@@ -331,7 +331,7 @@ async function refresh(){
   const payload=JSON.parse(await read('/api/security'))
   const labels=[]
   let changed=false
-  for(const [key,label,min] of [['radar','全球',1],['site','本站',1],['kev','漏洞库',1]]){
+  for(const [key,label,min] of [['radar','全球',5],['site','本站',5],['kev','漏洞库',5]]){
    const part=payload[key]
    if(part?.updated>(updates[key]||0)){
     Object.assign(current,part.data);updates[key]=part.updated;changed=true
@@ -340,11 +340,11 @@ async function refresh(){
    labels.push(label+' '+(t?new Date(t+28800000).toISOString().slice(5,16).replace('T',' ')+(Date.now()-t>(min+1)*60000?'（更新延迟）':''):'备用快照'))
   }
   if(changed)security(current)
-  $('fresh').textContent='每分钟更新 · 最近同步 '+labels.join(' ｜ ')
+  $('fresh').textContent='每 5 分钟更新 · 最近同步 '+labels.join(' ｜ ')
  }catch{if(!$('fresh').textContent.startsWith('同步失败'))$('fresh').textContent='同步失败，保留上次数据 · '+$('fresh').textContent}
  finally{busy=false}
 }
 refresh()
-setInterval(refresh,60000)
+setInterval(refresh,300000)
 document.addEventListener('visibilitychange',refresh)
 </script></html>
