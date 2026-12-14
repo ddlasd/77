@@ -77,9 +77,9 @@ export class Globe extends Server {
   }
 }
 
-type LiveEnv = Env & { METRICS_READ: string; SECURITY: KVNamespace }
+type LiveEnv = Env & { METRICS_READ: string; SECURITY: KVNamespace; LIVE: R2Bucket }
 const sources = ['site','radar','kev'] as const
-async function collect(key: typeof sources[number], env:LiveEnv, now:number){
+async function collect(key: typeof sources[number], env:LiveEnv, now:number, previous:any){
  const iso=(ms:number)=>new Date(ms).toISOString()
  const cf=async(path:string,body?:object)=>{
   const r=await fetch('https://api.cloudflare.com/client/v4'+path,{
@@ -96,31 +96,38 @@ async function collect(key: typeof sources[number], env:LiveEnv, now:number){
   return {blocks:d.data.viewer.zones[0].firewallEventsAdaptive.length,start,end}
  }
  if(key==='kev'){
-  const r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',{signal:AbortSignal.timeout(25000)})
+  const r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',{signal:AbortSignal.timeout(25000),headers:previous?.etag?{'If-None-Match':previous.etag}:{}})
+  if(r.status===304)return previous
   if(!r.ok)throw Error('KEV '+r.status)
   const d:any=await r.json()
   if(!d.vulnerabilities?.length)throw Error('Empty catalog')
-  return {events:d.vulnerabilities.sort((a:any,b:any)=>b.dateAdded.localeCompare(a.dateAdded)).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
+  return {etag:r.headers.get("etag"),events:d.vulnerabilities.sort((a:any,b:any)=>a.dateAdded<b.dateAdded?1:a.dateAdded>b.dateAdded?-1:0).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
  }
  const [pairs,origins,series,products]=await Promise.all(['top/attacks','top/locations/origin','timeseries','summary/mitigation_product'].map(async p=>(await cf('/radar/attacks/layer7/'+p+'?dateRange=1d&format=json')).result))
  if(!pairs.top_0?.length||!origins.top_0?.length||!series.serie_0?.values?.length||!products.summary_0?.WAF)throw Error('Incomplete radar')
  return {pairs:pairs.top_0,origins:origins.top_0,trend:series.serie_0,products:products.summary_0,period:series.meta.dateRange[0]}
 }
+async function cached(env:LiveEnv):Promise<Record<string,any>>{
+ const file=await env.LIVE.get('latest.json')
+ if(file)return file.json<Record<string,any>>()
+ return Object.fromEntries(await Promise.all(sources.map(async key=>[key,await env.SECURITY.get(key,'json')])))
+}
 export default {
  async scheduled(event:ScheduledController,env:LiveEnv){
-  const now=event.scheduledTime,minute=new Date(now).getUTCMinutes()
+  const values=await cached(env)
   await Promise.all(sources.map(async key=>{
-   if(minute%({site:5,radar:15,kev:60}[key]))return
    try{
-    const data=await collect(key,env,now)
-    await env.SECURITY.put(key,JSON.stringify({updated:Date.now(),data}))
+    const data=await collect(key,env,event.scheduledTime,values[key]?.data)
+    values[key]={updated:Date.now(),data}
    }catch{console.error('Refresh failed',key)}
   }))
+  await env.LIVE.put('latest.json',JSON.stringify(values))
  },
  async fetch(request:Request,env:LiveEnv):Promise<Response>{
   if(new URL(request.url).pathname==='/api/security'){
-   const entries=await Promise.all(sources.map(async key=>[key,await env.SECURITY.get(key,'json')]))
-   return Response.json(Object.fromEntries(entries),{headers:{'Cache-Control':'public, max-age=30, s-maxage=60'}})
+   const values=await cached(env)
+   if(values.kev?.data)delete values.kev.data.etag
+   return Response.json(values,{headers:{'Cache-Control':'public, max-age=0, s-maxage=10'}})
   }
   return (await routePartykitRequest(request,{...env}))||new Response('Not Found',{status:404})
  }

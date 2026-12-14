@@ -33,7 +33,13 @@
   ],
   "triggers": {
     "crons": [
-      "*/5 * * * *"
+      "* * * * *"
     ]
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "LIVE",
+      "bucket_name": "mbky-security-cache-77"
+    }
+  ]
 }
