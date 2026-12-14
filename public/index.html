@@ -32,18 +32,17 @@ nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff0
 #security .event{display:block;padding:9px 0;border-top:1px solid #20354a;font-size:12px;overflow-wrap:anywhere}
 .event b{color:#ff997e;font-weight:500}.securityBar{height:5px;background:#1a3647;margin:6px 0 14px}.securityBar div{height:100%;background:linear-gradient(90deg,#ff587e,#ffb372)}
 #routes{display:flex;flex-wrap:wrap;gap:12px;color:#ffad98;font:12px monospace}
-#surface .arc,#security .arc{stroke-dasharray:4 90;animation:travel 3s linear infinite;filter:drop-shadow(0 0 4px #ff7049)}
+#security .arc{stroke-dasharray:4 90;animation:travel 3s linear infinite;filter:drop-shadow(0 0 4px #ff7049)}
 @keyframes travel{to{stroke-dashoffset:-94}}
 @media(prefers-reduced-motion:reduce){#security .arc{animation:none}}
 @media(max-width:850px){#security{grid-template-columns:1fr 1fr}#security .rank{grid-column:span 2}}
 @media(max-width:600px){#security{display:block}#security article{margin-bottom:12px}#period{margin:0}}
 </style>
 <style>
-#views{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#views button[aria-pressed=true]{color:#4bf5ce;background:#103934;border-color:#4bf5ce}
-#outside.wide{position:fixed;inset:0;overflow:auto;z-index:100;background:#061321}
-#frame{overflow:hidden;touch-action:none;background:#061523;user-select:none}#surface{pointer-events:none}#surface svg{max-height:65vh}#pairs{margin-top:12px}#pairs button{font-size:12px}#outside iframe{width:100%;height:clamp(410px,65vh,760px);border:0;background:#071521}
-#security.external .map,#security.external .rank,#security.external article:nth-child(3),#security.external article:nth-child(4),#security.external article:nth-child(5){display:none}
-#routes button{font:12px monospace;padding:6px;color:inherit}#flows g:hover{opacity:1}
+#officialMap{display:block;position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#061523}
+#officialMap iframe{display:block;width:100%;height:clamp(360px,65vh,760px);pointer-events:none;border:0}
+#officialMap span{position:absolute;top:14px;right:14px;padding:9px 14px;background:#061523eb;border:1px solid #38796d;color:var(--a);border-radius:8px}
+#officialMap:hover,#officialMap:focus-visible{border-color:var(--a)}
 </style>
 <div class="flex" style="margin-bottom:12px"><a class="right" style="align-self:center" target="_blank" rel="noopener" href="https://threatmap.checkpoint.com/">Check Point 实时地图 ↗</a></div>
 <div id="security">
@@ -56,12 +55,10 @@ nav{gap:6px}nav button{padding:10px 12px}article{box-shadow:inset 0 1px #83ccff0
 <article><h2>已遭利用的漏洞</h2><small>按 CISA KEV 收录日期排序</small><div id="events"></div></article>
 </div><p><span id="fresh">备用快照 · 正在同步</span><br>北京时间 · 查看最新数据　<a href="https://radar.cloudflare.com/security-and-attacks" target="_blank" rel="noopener">Cloudflare Radar ↗</a>　<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV ↗</a></p>
 <script type="application/json" id="snapshot">{"blocks":37,"start":"2026-12-13T00:50:00Z","end":"2026-12-14T00:40:00Z","events":[{"cveID":"CVE-2026-140097","dateAdded":"2026-12-11","vendorProject":"Vite","product":"Vite"},{"cveID":"CVE-2026-136858","dateAdded":"2026-12-10","vendorProject":"JetBrains","product":"TeamCity"},{"cveID":"CVE-2026-147577","dateAdded":"2026-12-10","vendorProject":"Fortinet","product":"FortiAnalyzer and FortiManager"},{"cveID":"CVE-2026-0342","dateAdded":"2026-12-10","vendorProject":"Palo Alto Networks","product":"PAN-OS"},{"cveID":"CVE-2026-105519","dateAdded":"2026-12-10","vendorProject":"Microsoft","product":"Windows"},{"cveID":"CVE-2026-23871","dateAdded":"2026-12-09","vendorProject":"Meta Platforms","product":"WhatsApp"}],"pairs":[{"originCountryAlpha2":"BE","originCountryName":"Belgium","targetCountryName":"United States","targetCountryAlpha2":"US","value":"11.368672","rank":1},{"originCountryAlpha2":"CN","originCountryName":"China","targetCountryName":"United States","targetCountryAlpha2":"US","value":"11.149377","rank":2},{"originCountryAlpha2":"US","originCountryName":"United States","targetCountryName":"United States","targetCountryAlpha2":"US","value":"8.693723","rank":3},{"originCountryAlpha2":"DE","originCountryName":"Germany","targetCountryName":"United States","targetCountryAlpha2":"US","value":"4.707728","rank":4},{"originCountryAlpha2":"BE","originCountryName":"Belgium","targetCountryName":"Canada","targetCountryAlpha2":"CA","value":"4.343219","rank":5}],"origins":[{"originCountryAlpha2":"US","originCountryName":"United States","value":"22.010342","rank":1},{"originCountryAlpha2":"CN","originCountryName":"China","value":"7.21855","rank":2},{"originCountryAlpha2":"ID","originCountryName":"Indonesia","value":"5.593014","rank":3},{"originCountryAlpha2":"SG","originCountryName":"Singapore","value":"4.218104","rank":4},{"originCountryAlpha2":"BR","originCountryName":"Brazil","value":"4.200914","rank":5}],"trend":{"timestamps":["2026-12-13T00:45:00Z","2026-12-13T01:00:00Z","2026-12-13T01:15:00Z","2026-12-13T01:30:00Z","2026-12-13T01:45:00Z","2026-12-13T02:00:00Z","2026-12-13T02:15:00Z","2026-12-13T02:30:00Z","2026-12-13T02:45:00Z","2026-12-13T03:00:00Z","2026-12-13T03:15:00Z","2026-12-13T03:30:00Z","2026-12-13T03:45:00Z","2026-12-13T04:00:00Z","2026-12-13T04:15:00Z","2026-12-13T04:30:00Z","2026-12-13T04:45:00Z","2026-12-13T05:00:00Z","2026-12-13T05:15:00Z","2026-12-13T05:30:00Z","2026-12-13T05:45:00Z","2026-12-13T06:00:00Z","2026-12-13T06:15:00Z","2026-12-13T06:30:00Z","2026-12-13T06:45:00Z","2026-12-13T07:00:00Z","2026-12-13T07:15:00Z","2026-12-13T07:30:00Z","2026-12-13T07:45:00Z","2026-12-13T08:00:00Z","2026-12-13T08:15:00Z","2026-12-13T08:30:00Z","2026-12-13T08:45:00Z","2026-12-13T09:00:00Z","2026-12-13T09:15:00Z","2026-12-13T09:30:00Z","2026-12-13T09:45:00Z","2026-12-13T10:00:00Z","2026-12-13T10:15:00Z","2026-12-13T10:30:00Z","2026-12-13T10:45:00Z","2026-12-13T11:00:00Z","2026-12-13T11:15:00Z","2026-12-13T11:30:00Z","2026-12-13T11:45:00Z","2026-12-13T12:00:00Z","2026-12-13T12:15:00Z","2026-12-13T12:30:00Z","2026-12-13T12:45:00Z","2026-12-13T13:00:00Z","2026-12-13T13:15:00Z","2026-12-13T13:30:00Z","2026-12-13T13:45:00Z","2026-12-13T14:00:00Z","2026-12-13T14:15:00Z","2026-12-13T14:30:00Z","2026-12-13T14:45:00Z","2026-12-13T15:00:00Z","2026-12-13T15:15:00Z","2026-12-13T15:30:00Z","2026-12-13T15:45:00Z","2026-12-13T16:00:00Z","2026-12-13T16:15:00Z","2026-12-13T16:30:00Z","2026-12-13T16:45:00Z","2026-12-13T17:00:00Z","2026-12-13T17:15:00Z","2026-12-13T17:30:00Z","2026-12-13T17:45:00Z","2026-12-13T18:00:00Z","2026-12-13T18:15:00Z","2026-12-13T18:30:00Z","2026-12-13T18:45:00Z","2026-12-13T19:00:00Z","2026-12-13T19:15:00Z","2026-12-13T19:30:00Z","2026-12-13T19:45:00Z","2026-12-13T20:00:00Z","2026-12-13T20:15:00Z","2026-12-13T20:30:00Z","2026-12-13T20:45:00Z","2026-12-13T21:00:00Z","2026-12-13T21:15:00Z","2026-12-13T21:30:00Z","2026-12-13T21:45:00Z","2026-12-13T22:00:00Z","2026-12-13T22:15:00Z","2026-12-13T22:30:00Z","2026-12-13T22:45:00Z","2026-12-13T23:00:00Z","2026-12-13T23:15:00Z","2026-12-13T23:30:00Z"],"values":["0.750201","0.78703","0.813131","0.796612","0.769946","0.760523","0.764406","0.806709","0.786846","0.791153","0.818421","0.812792","0.824592","0.811656","0.830397","0.826427","0.848313","0.827786","0.862566","0.840615","0.883133","0.873014","0.834178","0.820164","0.860037","0.908786","0.884912","0.889748","0.898264","0.864953","0.846567","0.841151","0.902657","0.872719","0.941626","1.0","0.96489","0.891699","0.894335","0.901982","0.84877","0.854607","0.875797","0.814105","0.821726","0.804473","0.808767","0.810377","0.786264","0.819729","0.798145","0.817517","0.847892","0.865105","0.846401","0.865144","0.865533","0.898","0.874143","0.892642","0.92451","0.915564","0.910365","0.945533","0.939928","0.970841","0.889146","0.888563","0.876955","0.86407","0.877132","0.841688","0.869433","0.841683","0.855712","0.872818","0.863149","0.884279","0.826134","0.834021","0.831705","0.823566","0.805573","0.804644","0.783476","0.767632","0.769133","0.769704","0.770777","0.787081","0.767811","0.767513"]},"products":{"WAF":"67.724107","DDOS":"28.373393","IP_REPUTATION":"1.995784","ACCESS_RULES":"1.64363","BOT_MANAGEMENT":"0.261739","API_SHIELD":"0.001348","DATA_LOSS_PREVENTION":"0.0"},"period":{"startTime":"2026-12-13T00:45:00Z","endTime":"2026-12-14T00:45:00Z"}}</script>
-<section><em>02 / CYBERMAP</em><h1>动态威胁地图</h1></section>
-<article id="outside"><div id="views"><button id="officialTab">动态地图</button><button id="orbTab">Radar · 三维旋转</button><button id="wide">全屏</button></div>
-<p id="externalNote"></p>
-<iframe id="official" title="网络威胁动态地图" loading="lazy" referrerpolicy="no-referrer" src="https://cybermap.kaspersky.com/cn/widget/dynamic/dark"></iframe>
-<div id="orbTools" hidden class="flex"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="spin">自动旋转</button><button id="resetView">复位</button><code id="angles"></code></div>
-<canvas hidden id="orb" style="width:100%;height:clamp(350px,63vh,760px);touch-action:none;cursor:grab;background:radial-gradient(ellipse,#0c293c,#050d19 72%)"></canvas></article>
+<section><em>02 / CYBERMAP</em><h1>网络威胁实时地图</h1></section>
+<a id="officialMap" href="https://cybermap.kaspersky.com/cn" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开网络威胁实时地图，拖动旋转地球">
+<iframe title="网络威胁实时地图" tabindex="-1" loading="lazy" referrerpolicy="no-referrer" src="https://cybermap.kaspersky.com/cn/widget/dynamic/dark"></iframe>
+<span>点击进入旋转模式 ↗</span></a>
 <section class="flex"><div><em>03 / ROUTING</em><h1>线路分流探测</h1></div><button class="right" id="go">↻ 重新探测</button></section>
 <div class="grid"><article>本站公网 IP<output id="local">—</output><small id="edge"></small></article><article>IPv4 出口<output id="v4">—</output></article><article>IPv6 出口<output id="v6">—</output></article><article>成功响应<output id="ok">—</output></article></div>
 <div class="instrument">
@@ -339,100 +336,6 @@ function security(s){
 }
 const current=JSON.parse($('snapshot').textContent),updates={}
 security(current)
-const canvas=$('orb'),ctx=canvas.getContext('2d'),panel=$('outside')
-const coords={"AD":[363,85],"AE":[468,123],"AF":[495,102],"AG":[236,136],"AI":[234,134],"AL":[400,88],"AM":[450,90],"AN":[222,146],"AO":[396,192],"AQ":[360,321],"AR":[233,247],"AS":[20,199],"AT":[389,75],"AU":[628,221],"AW":[220,145],"AZ":[455,90],"BA":[395,82],"BB":[241,144],"BD":[541,123],"BE":[369,69],"BF":[357,146],"BG":[411,85],"BH":[461,118],"BI":[420,177],"BJ":[365,151],"BM":[230,105],"BN":[589,161],"BO":[233,203],"BR":[256,198],"BS":[205,120],"BT":[541,115],"BV":[367,279],"BW":[409,215],"BY":[416,63],"BZ":[183,136],"CA":[147,58],"CC":[554,194],"CD":[404,178],"CF":[402,157],"CG":[392,170],"CH":[376,76],"CI":[349,155],"CK":[40,212],"CL":[217,241],"CM":[385,155],"CN":[568,98],"CO":[211,161],"CR":[192,151],"CU":[204,127],"CV":[312,138],"CX":[571,191],"CY":[427,100],"CZ":[391,70],"DE":[381,68],"DJ":[445,146],"DK":[379,57],"DM":[237,139],"DO":[220,133],"DZ":[363,114],"EC":[204,174],"EE":[410,53],"EG":[422,116],"EH":[334,122],"ER":[440,140],"ES":[353,89],"ET":[441,152],"FI":[411,46],"FJ":[719,203],"FK":[241,274],"FM":[661,155],"FO":[346,46],"FR":[364,78],"GA":[383,172],"GB":[353,59],"GD":[237,145],"GE":[447,85],"GF":[254,162],"GG":[355,71],"GH":[358,154],"GI":[349,98],"GL":[275,27],"GM":[329,143],"GN":[341,150],"GP":[236,136],"GQ":[381,167],"GR":[404,92],"GS":[287,279],"GT":[180,138],"GU":[650,143],"GW":[330,146],"GY":[242,160],"GZ":[429,107],"HK":[588,125],"HM":[507,276],"HN":[188,140],"HR":[390,80],"HT":[215,132],"HU":[399,76],"ID":[588,172],"IE":[344,63],"IL":[430,108],"IM":[351,62],"IN":[518,129],"IO":[504,183],"IQ":[447,104],"IR":[467,105],"IS":[322,40],"IT":[385,86],"JE":[356,72],"JM":[205,134],"JO":[432,109],"JP":[637,98],"KE":[436,170],"KG":[510,88],"KH":[570,145],"KI":[23,177],"KM":[448,194],"KN":[234,135],"KP":[615,89],"KR":[616,98],"KW":[455,111],"KY":[199,131],"KZ":[494,74],"LA":[565,130],"LB":[432,102],"LC":[238,142],"LI":[379,76],"LK":[522,154],"LR":[341,157],"LS":[416,229],"LT":[408,60],"LU":[372,70],"LV":[409,56],"LY":[394,117],"MA":[346,106],"MC":[375,82],"MD":[417,75],"ME":[399,85],"MG":[454,208],"MH":[702,156],"MK":[403,87],"ML":[352,135],"MM":[552,126],"MN":[568,76],"MO":[587,126],"MP":[651,135],"MQ":[238,141],"MR":[338,128],"MS":[236,137],"MT":[389,98],"MU":[475,211],"MV":[506,164],"MW":[429,197],"MX":[155,123],"MY":[564,162],"MZ":[431,207],"NA":[397,216],"NC":[691,212],"NE":[376,135],"NF":[696,228],"NG":[377,152],"NI":[190,144],"NL":[371,66],"NO":[377,49],"NP":[528,113],"NR":[694,171],"NU":[20,208],"NZ":[710,252],"OM":[472,127],"PA":[198,153],"PE":[210,188],"PF":[61,205],"PG":[648,183],"PH":[604,144],"PK":[499,109],"PL":[398,66],"PM":[247,76],"PN":[105,219],"PR":[227,134],"PS":[430,106],"PT":[344,91],"PW":[629,155],"PY":[243,217],"QA":[462,119],"RE":[471,212],"RO":[410,78],"RS":[402,82],"RU":[571,47],"RW":[420,174],"SA":[450,122],"SB":[680,189],"SC":[471,179],"SD":[420,144],"SE":[397,50],"SG":[568,167],"SH":[340,218],"SI":[390,78],"SJ":[407,15],"SK":[399,73],"SL":[336,153],"SM":[385,82],"SN":[331,141],"SO":[452,160],"SR":[248,162],"ST":[373,170],"SV":[182,142],"SY":[438,100],"SZ":[423,223],"TC":[216,127],"TD":[397,139],"TF":[499,269],"TG":[362,153],"TH":[562,138],"TJ":[503,92],"TK":[16,188],"TL":[611,188],"TM":[479,92],"TN":[379,102],"TO":[10,212],"TR":[430,92],"TT":[238,149],"TV":[715,184],"TW":[602,123],"TZ":[430,183],"UA":[422,73],"UG":[425,167],"US":[169,96],"UY":[248,235],"UZ":[489,87],"VA":[385,86],"VC":[237,144],"VE":[227,157],"VG":[231,133],"VI":[230,133],"VN":[577,142],"VU":[694,201],"WF":[6,198],"WS":[16,198],"XK":[402,85],"YE":[457,139],"YT":[450,196],"ZA":[406,231],"ZM":[416,196],"ZW":[418,208]}
-const rad=Math.PI/180
-function xyz(x,y){
- const a=(x/2-180)*rad,b=(85-y/2)*rad
- return [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)]
-}
-const land=Array.from(document.querySelector('.map svg path').getAttribute('d').matchAll(/M(\d+) (\d+)h/g),m=>xyz(+m[1],+m[2]))
-let yaw=105*rad,pitch=25*rad,zoom=1,drag=null,spin=false,visible=false,raf=0,last=0
-function draw(t){
- raf=0
- if(!visible||canvas.hidden)return
- const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
- if(!w||!h)return
- if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
- if(spin&&!drag)yaw+=Math.min(45,t-last)*.00018
- last=t
- ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.translate(w/2,h/2)
- const r=Math.min(w,h)*.434*zoom,sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch)
- function project([x,y,z]){
- const depth=x*sy+z*cy
- return [r*(x*cy-z*sy),r*(depth*sp-y*cp),depth*cp+y*sp]
- }
- const grad=ctx.createRadialGradient(-r*.2,-r*.2,0,0,0,r)
- grad.addColorStop(0,'#102b46');grad.addColorStop(.86,'#071d32');grad.addColorStop(1,'#12475c')
- ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.shadowColor='#00daff';ctx.shadowBlur=26;ctx.fill();ctx.shadowBlur=0
- ctx.strokeStyle='#54d7f7';ctx.stroke()
- ctx.strokeStyle='#32617b88';ctx.lineWidth=.65
- for(let i=-180;i<180;i+=15){
- ctx.beginPath();let prev=false
- for(let j=-180;j<=180;j+=3){
- const [x,y,z]=project(i<0?xyz(i*4+360,170-j):xyz(360+2*j,350-i*2))
- if(z>0){if(prev)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
- prev=z>0
- }
- ctx.stroke()
- }
- for(const v of land){
- const [x,y,z]=project(v)
- if(z<=0)continue
- ctx.fillStyle=z>.65?'#53c9c4':'#338fa7';ctx.beginPath();ctx.arc(x,y,Math.max(.9,r*.0065),0,7);ctx.fill()
- }
- const labels=new Set()
- current.pairs.forEach((p,i)=>{
- const a=p.originCountryAlpha2,b=p.targetCountryAlpha2
- if(!coords[a]||!coords[b])return
- const A=xyz(...coords[a]),B=xyz(...coords[b])
- for(const key of [a,b]){
- const [x,y,z]=project(xyz(...coords[key]))
- if(z<=0||labels.has(key))continue
- labels.add(key);ctx.fillStyle='#ffaa71';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()
- ctx.fillStyle='#fff';ctx.font='bold 12px monospace';ctx.fillText(key,x+6,y-5)
- }
- if(a===b)return
- const point=u=>{
- const v=A.map((n,k)=>n*(1-u)+B[k]*u),len=Math.hypot(...v)||1
- return project(v.map(n=>n*(1+.19*Math.sin(Math.PI*u))/len))
- }
- ctx.beginPath();let pen=false
- for(let j=0;j<=60;j++){
- const [x,y,z]=point(j/60)
- if(z>=0||x*x+y*y>r*r){if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true}else pen=false
- }
- ctx.strokeStyle='#ff8259';ctx.lineWidth=1.5;ctx.stroke()
- const [x,y,z]=point((t/2800+i*.21)%1)
- if(z>=0||x*x+y*y>r*r){ctx.fillStyle='#fff4ad';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
- })
- $('angles').textContent=(((yaw/rad%360)+540)%360-180).toFixed(0)+'° 经度 · '+Math.round(pitch/rad)+'° 纬度 · '+Math.round(zoom*100)+'%'
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches||spin)redraw()
-}
-function redraw(){if(!raf&&visible&&!canvas.hidden)raf=requestAnimationFrame(draw)}
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;redraw()}).observe(canvas)
-new ResizeObserver(redraw).observe(canvas)
-function rotate(x,y){yaw-=x;pitch=Math.max(-1.55,Math.min(1.55,pitch+y));redraw()}
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
-canvas.onpointermove=e=>{if(drag&&e.pointerId===drag.pointerId){const r=Math.min(canvas.clientWidth,canvas.clientHeight)*.434*zoom;rotate((e.clientX-drag.clientX)/r,(e.clientY-drag.clientY)/r);drag=e}}
-canvas.onpointercancel=canvas.onpointerup=()=>drag=null
-function magnify(f){zoom=Math.min(4,Math.max(.6,zoom*f));redraw()}
-canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001)) }
-$('plus').onclick=()=>magnify(1.2);$('minus').onclick=()=>magnify(1/1.2)
-$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'停止自转':'自动旋转';redraw()}
-canvas.ondblclick=$('resetView').onclick=()=>{yaw=105*rad;pitch=25*rad;zoom=1;redraw()}
-$('wide').onclick=()=>{$('wide').textContent=panel.classList.toggle('wide')?'退出全屏':'全屏';redraw()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('wide'))$('wide').click()})
-function switchView(native){
- canvas.hidden=$('orbTools').hidden=!native
- $('official').hidden=native
- $('officialTab').setAttribute('aria-pressed',String(!native));$('orbTab').setAttribute('aria-pressed',String(native))
- $('externalNote').textContent=native?'Cloudflare Radar · HTTP 攻击统计。拖动改变经纬角度，滚轮缩放，双击复位。':'切换至 Radar 三维视图可拖动地球、调整观察角度。'
- redraw()
-}
-$('officialTab').onclick=()=>switchView(false)
-$('orbTab').onclick=()=>switchView(true)
-switchView(true)
 let busy=false
 async function refresh(){
  if(busy||document.hidden)return
@@ -449,7 +352,7 @@ async function refresh(){
    const t=updates[key]
    labels.push(label+' '+(t?new Date(t+28800000).toISOString().slice(5,16).replace('T',' ')+(Date.now()-t>(min+1)*60000?'（更新延迟）':''):'备用快照'))
   }
-  if(changed){security(current);redraw()}
+  if(changed)security(current)
   $('fresh').textContent='每 5 分钟更新 · 最近同步 '+labels.join(' ｜ ')
  }catch{if(!$('fresh').textContent.startsWith('同步失败'))$('fresh').textContent='同步失败，保留上次数据 · '+$('fresh').textContent}
  finally{busy=false}
