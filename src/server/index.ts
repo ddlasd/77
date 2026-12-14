@@ -77,11 +77,61 @@ export class Globe extends Server {
   }
 }
 
+type LiveEnv = Env & { METRICS_READ: string; SECURITY: KVNamespace }
+const sources = ['site','radar','kev'] as const
+async function collect(key: typeof sources[number], env:LiveEnv, now:number, previous:any){
+ const iso=(ms:number)=>new Date(ms).toISOString()
+ const cf=async(path:string,body?:object)=>{
+  const r=await fetch('https://api.cloudflare.com/client/v4'+path,{
+   method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.METRICS_READ,'Content-Type':'application/json','User-Agent':'mbky.net metrics/1.0'},
+   body:body?JSON.stringify(body):undefined,redirect:'manual',signal:AbortSignal.timeout(18000)})
+  if(!r.ok){const err:any=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' '+Number(err.errors?.[0]?.code||0))}
+  const d:any=await r.json()
+  if(d.errors?.length)throw Error('API rejected query')
+  return d
+ }
+ if(key==='site'){
+  const end=iso(now-300000),start=iso(now-86100000)
+  const d=await cf('/graphql',{query:'query($zone:String!, $from:Time!, $to:Time!){viewer{zones(filter:{zoneTag:$zone}){firewallEventsAdaptive(limit:1000,filter:{datetime_geq:$from,datetime_lt:$to,action:"block"}){action}}}}',variables:{zone:'f0c7fe45185bcd5e12fb407a4bdc72c2',from:start,to:end}})
+  return {blocks:d.data.viewer.zones[0].firewallEventsAdaptive.length,start,end}
+ }
+ if(key==='kev'){
+  const r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',{signal:AbortSignal.timeout(25000),headers:previous?.etag?{'If-None-Match':previous.etag}:{}})
+  if(r.status===304)return previous
+  if(!r.ok)throw Error('KEV '+r.status)
+  const d:any=await r.json()
+  if(!d.vulnerabilities?.length)throw Error('Empty catalog')
+  return {etag:r.headers.get("etag"),events:d.vulnerabilities.sort((a:any,b:any)=>a.dateAdded<b.dateAdded?1:a.dateAdded>b.dateAdded?-1:0).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
+ }
+ const layer='layer7'
+ const [pairs,origins,series,products]=await Promise.all(['top/attacks','top/locations/origin','timeseries','summary/mitigation_product'].map(async p=>(await cf('/radar/attacks/'+layer+'/'+p+'?dateRange=1d&format=json')).result))
+ if(!pairs.top_0?.length||!origins.top_0?.length||!series.serie_0?.values?.length||!products.summary_0)throw Error('Incomplete radar')
+ const metrics={pairs:pairs.top_0,origins:origins.top_0,trend:series.serie_0,products:products.summary_0,period:series.meta.dateRange[0]}
+ return metrics
+}
+async function cached(env:LiveEnv):Promise<Record<string,any>>{
+ const file=await env.SECURITY.get<Record<string,any>>('latest','json')
+ if(file)return Object.fromEntries(sources.map(key=>[key,file[key]]))
+ return Object.fromEntries(await Promise.all(sources.map(async key=>[key,await env.SECURITY.get(key,'json')])))
+}
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    return (
-      (await routePartykitRequest(request, { ...env })) ||
-      new Response("Not Found", { status: 404 })
-    );
-  },
-} satisfies ExportedHandler<Env>;
+ async scheduled(event:ScheduledController,env:LiveEnv){
+  const values=await cached(env)
+  const failures:Record<string,string>={}
+  await Promise.all(sources.map(async key=>{
+   try{
+    const data=await collect(key,env,event.scheduledTime,values[key]?.data)
+    values[key]={updated:Date.now(),data}
+    }catch(e){const msg=String(e); failures[key]=/^Error: (HTTP \d+ \d+|KEV \d+|API rejected query|Incomplete radar)$/.test(msg)?msg:msg.replace(/cfut_[\w-]+/g,'[hidden]').slice(0,100);console.error('Refresh failed',key,failures[key])}
+  }))
+  await env.SECURITY.put('latest',JSON.stringify(values),{metadata:{failures,checked:new Date().toISOString()}})
+ },
+ async fetch(request:Request,env:LiveEnv):Promise<Response>{
+  if(new URL(request.url).pathname==='/api/security'){
+   const values=await cached(env)
+   if(values.kev?.data)delete values.kev.data.etag
+   return Response.json(values,{headers:{'Cache-Control':'public, max-age=0, s-maxage=10'}})
+  }
+  return (await routePartykitRequest(request,{...env}))||new Response('Not Found',{status:404})
+ }
+} satisfies ExportedHandler<LiveEnv>;
