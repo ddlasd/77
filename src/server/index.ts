@@ -96,12 +96,14 @@ async function collect(key: typeof sources[number], env:LiveEnv, now:number, pre
   return {blocks:d.data.viewer.zones[0].firewallEventsAdaptive.length,start,end}
  }
  if(key==='kev'){
-  const r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',{signal:AbortSignal.timeout(25000),headers:previous?.etag?{'If-None-Match':previous.etag}:{}})
+  const r=await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',{signal:AbortSignal.timeout(25000),headers:previous?.related&&previous.etag?{'If-None-Match':previous.etag}:{}})
   if(r.status===304)return previous
   if(!r.ok)throw Error('KEV '+r.status)
   const d:any=await r.json()
   if(!d.vulnerabilities?.length)throw Error('Empty catalog')
-  return {etag:r.headers.get("etag"),events:d.vulnerabilities.sort((a:any,b:any)=>a.dateAdded<b.dateAdded?1:a.dateAdded>b.dateAdded?-1:0).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
+  const watch=new Set(["CVE-2020-1472","CVE-2021-26084","CVE-2021-3156","CVE-2021-4034","CVE-2022-27666","CVE-2021-33044","CVE-2021-33045","CVE-2022-26134","CVE-2022-26138","CVE-2022-3236"])
+  const related=d.vulnerabilities.filter((v:any)=>watch.has(v.cveID)).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))
+  return {related,etag:r.headers.get("etag"),events:d.vulnerabilities.sort((a:any,b:any)=>a.dateAdded<b.dateAdded?1:a.dateAdded>b.dateAdded?-1:0).slice(0,6).map(({dateAdded,cveID,vendorProject,product}:any)=>({dateAdded,cveID,vendorProject,product}))}
  }
  const layer='layer7'
  const [pairs,origins,series,products]=await Promise.all(['top/attacks','top/locations/origin','timeseries','summary/mitigation_product'].map(async p=>(await cf('/radar/attacks/'+layer+'/'+p+'?dateRange=1d&format=json')).result))
